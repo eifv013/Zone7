@@ -849,7 +849,7 @@
     // 2.9.3: 지나온 구역의 알림은 띄우지 않는다(일지에는 남는다). 뒤 구역에 가 있으면 앞 구역들의 주문 · 고장 · 트럭 알림이 쉬지 않고 올라왔다
     if (pastZoneText(text)) return;
     var box = $('toasts');
-    var t = el('div', 'toast', text);
+    var t = el('div', 'toast' + (String(text).length > 26 ? ' long' : ''), text);
     t.addEventListener('animationend', function () { t.remove(); });
     t.addEventListener('click', function () { t.remove(); });      // 5.6.3 가리는 알림은 누르면 바로 닫힌다
     box.appendChild(t);
