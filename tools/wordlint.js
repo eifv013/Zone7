@@ -35,6 +35,14 @@ function scan(root) {
         if (!b.from && b.re.test(s)) hits.push(f + ':' + (i + 1) + ' ' + b.why + ' — ' + s.slice(0, 80)); }); });
     });
   });
+  /* 5.6.2 패치 노트도 본다: 노트는 검사 밖이라 "판"이 그대로 나간 일이 있었다. 지난 노트는 고치지 않으니 알파 5.6.0 부터만 */
+  var ver = null;
+  fs.readFileSync(path.join(root, 'src/notes.js'), 'utf8').split('\n').forEach(function (raw, i) {
+    var line = raw.trim(), m = line.match(/ver: '알파 (\d+)\.(\d+)\.(\d+)'/);
+    if (m) ver = +m[1] * 100 + +m[2] * 10 + +m[3];
+    if (ver === null || ver < 560 || /^(\/\/|\*|\/\*)/.test(line)) return;
+    quoted(line.replace(/ver: '[^']*'|date: '[^']*'|at: '[^']*'/g, '')).forEach(function (q) { BANNED.forEach(function (b) { if (b.re.test(q)) hits.push('src/notes.js:' + (i + 1) + ' ' + b.why + ' — ' + q.slice(0, 80)); }); });
+  });
   var t = fs.readFileSync(path.join(root, 'src/template.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, function (m) { return m.replace(/[^\n]/g, ''); }).replace(/<style[\s\S]*?<\/style>/g, function (m) { return m.replace(/[^\n]/g, ''); }).replace(/<script[\s\S]*?<\/script>/g, function (m) { return m.replace(/[^\n]/g, ''); });
   t.split('\n').forEach(function (l, i) { var txt = l.replace(/<[^>]*>/g, ' '); BANNED.forEach(function (b) { if (!b.from && b.re.test(txt)) hits.push('src/template.html:' + (i + 1) + ' ' + b.why + ' — ' + txt.trim().slice(0, 80)); }); });
   return hits;

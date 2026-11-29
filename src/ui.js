@@ -851,6 +851,7 @@
     var box = $('toasts');
     var t = el('div', 'toast', text);
     t.addEventListener('animationend', function () { t.remove(); });
+    t.addEventListener('click', function () { t.remove(); });      // 5.6.3 가리는 알림은 누르면 바로 닫힌다
     box.appendChild(t);
     var keep = window.innerWidth > 640 ? 2 : 3;      // 4.8.9 PC 는 두 장까지(한꺼번에 쏟아져도 덜 가린다)
     while (box.children.length > keep) box.removeChild(box.firstChild); // 한꺼번에 쏟아져도 3장까지만
